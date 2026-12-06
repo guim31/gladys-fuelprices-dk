@@ -142,7 +142,12 @@ export function familyOf(product, { unit = '', charging = false } = {}) {
     }
     return 'diesel';
   }
-  if (/98|100/.test(compact.replace(/e10$/, '')) || /v-?power|ultimate/.test(name)) {
+  // Whole numbers only: "95 E10", "B100" or "100% bio" are no octane 100.
+  const octane = (n) => new RegExp(`(^|[^0-9a-z])(oktan |octane )?${n}(?![0-9%])`).test(name);
+  if (octane(95)) {
+    return 'octane_95';
+  }
+  if (octane(98) || octane(100) || /v-?power|ultimate/.test(name)) {
     return 'octane_100';
   }
   if (compact.includes('92')) {

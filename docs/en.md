@@ -112,6 +112,9 @@ cannot be reached.
 - After a failure: a new try after 30 minutes, after an hour when the API
   answers 429, after 6 hours when the key is refused (at once when you save the
   configuration).
+- After changing the fuels followed, use **Update** on the stations in
+  Discovery: a device only gets the prices of the features it has. A station
+  that stops being priced keeps its last value (the widget says it).
 - Gladys has no Danish krone unit: the prices carry the unit in their name.
 - Nothing is sent to Fuelprices.dk but the key, the area searched and the ids
   of the stations followed. The last prices seen are kept in the container's

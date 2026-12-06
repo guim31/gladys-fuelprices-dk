@@ -30,6 +30,10 @@ test('the product names of the companies fall in the families of the fuelprices.
     'BIO100 DIESEL': 'hvo',
     HVO100: 'hvo',
     'Bio Diesel (HVO)': 'hvo',
+    'V-Power 95': 'octane_95',
+    'Blyfri 95 E10 (100% bio)': 'octane_95',
+    '95E10': 'octane_95',
+    B100: null,
     AdBlue: null,
     '': null,
   };

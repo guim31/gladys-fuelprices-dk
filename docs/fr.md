@@ -119,6 +119,10 @@ limite les requêtes ou est injoignable.
 - Après un échec : nouvel essai après 30 minutes, après une heure si l’API
   répond 429, après 6 heures si la clé est refusée (tout de suite quand vous
   enregistrez la configuration).
+- Après un changement des carburants suivis, utilisez **Mettre à jour** sur
+  les stations dans Découverte : un appareil ne reçoit que les prix des
+  fonctionnalités qu’il possède. Une station qui n’a plus de prix garde sa
+  dernière valeur (le widget le signale).
 - Gladys n’a pas d’unité couronne danoise : l’unité des prix est dans leur nom.
 - Rien n’est envoyé à Fuelprices.dk que la clé, la zone cherchée et les
   identifiants des stations suivies. Les derniers prix vus sont gardés dans le

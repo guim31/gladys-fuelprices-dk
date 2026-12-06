@@ -122,6 +122,10 @@ Anfragen begrenzt oder nicht erreichbar ist.
 - Nach einem Fehler: neuer Versuch nach 30 Minuten, nach einer Stunde bei
   einer 429-Antwort, nach 6 Stunden bei abgelehntem Schlüssel (sofort, wenn du
   die Konfiguration speicherst).
+- Nach einer Änderung der verfolgten Kraftstoffe nutze **Aktualisieren** bei
+  den Tankstellen in der Erkennung: ein Gerät erhält nur die Preise seiner
+  Funktionen. Eine Tankstelle ohne Preise behält ihren letzten Wert (das
+  Widget zeigt es an).
 - Gladys hat keine Einheit Dänische Krone: die Einheit steht im Namen der
   Preise.
 - An Fuelprices.dk geht nur der Schlüssel, das gesuchte Gebiet und die

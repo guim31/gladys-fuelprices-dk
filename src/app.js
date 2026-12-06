@@ -358,7 +358,8 @@ export function registerHandlers(
    */
   function priceEvents() {
     const events = [];
-    const followed = JSON.stringify(followedIds());
+    // The active stations: one coming back from inactive is not a drop either.
+    const followed = JSON.stringify(followedStations().map((s) => s.id));
     const sameStations = persisted.followed === followed;
     const seen = {};
     for (const { device, prices, cheapest: isCheapest } of currentPrices()) {
@@ -588,17 +589,23 @@ export function registerHandlers(
     home = found;
   }
 
-  /** (Re)start: locate the house, publish the cheapest device, read, then tick. */
-  async function start() {
+  /**
+   * (Re)start: locate the house, publish the cheapest device, read, then tick.
+   * A reconnection to Gladys keeps the back-off of a refused key or a 429;
+   * a new configuration tries again at once.
+   */
+  async function start({ configChanged = false } = {}) {
     await ready;
     stopped = false;
     lastStatus = null;
-    failure = null;
+    if (configChanged) {
+      failure = null;
+    }
     firstArea = true;
     await locate();
     await publishDiscovery();
     schedule();
-    await tick({ force: true });
+    await tick({ force: !failure || now() >= failure.retryAt });
   }
 
   // --- Handlers ---------------------------------------------------------------
@@ -680,7 +687,7 @@ export function registerHandlers(
   gladys.onConfigUpdated(async (raw) => {
     config = normalizeConfig(raw);
     logger.info('New configuration received');
-    await start();
+    await start({ configChanged: true });
   });
 
   gladys.on('connected', async () => {

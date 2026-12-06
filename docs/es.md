@@ -122,6 +122,10 @@ peticiones o no responde.
 - Tras un fallo: nuevo intento después de 30 minutos, de una hora si la API
   responde 429, de 6 horas si la clave es rechazada (de inmediato al guardar la
   configuración).
+- Tras cambiar los carburantes seguidos, use **Actualizar** en las
+  gasolineras de Descubrimiento: un dispositivo solo recibe los precios de las
+  funciones que tiene. Una gasolinera sin precios conserva su último valor (el
+  widget lo indica).
 - Gladys no tiene unidad corona danesa: la unidad de los precios está en su
   nombre.
 - A Fuelprices.dk solo se envía la clave, la zona buscada y los identificadores

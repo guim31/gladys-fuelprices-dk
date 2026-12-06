@@ -145,6 +145,31 @@ test('another station followed is not a drop of the cheapest price', async (t) =
   );
 });
 
+test('a station back from inactive is not a drop of the cheapest price', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await createStations(world, [1234, 2102]);
+  world.api.inactive.add(2102);
+  world.clock.advance(HOUR);
+  await world.app.tick();
+  world.api.inactive.delete(2102);
+  world.clock.advance(HOUR);
+  await world.app.tick();
+  assert.deepEqual(world.fake.sceneEvents, []);
+});
+
+test('a reconnection to Gladys keeps the back-off of a refused key', async (t) => {
+  const world = await createWorld({ config: { api_key: 'wrong-key-9999' } });
+  t.after(() => world.app.stop());
+  const calls = world.api.count();
+  world.clock.advance(HOUR);
+  world.gladys.emit('connected');
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await world.app.tick();
+  assert.equal(world.api.count(), calls);
+  assert.match(world.fake.connectionStatus.message.fr, /refuse la clé/);
+});
+
 test('the drop sizes', () => {
   assert.equal(dropSize(0), null);
   assert.equal(dropSize(1), 'lt_10');
