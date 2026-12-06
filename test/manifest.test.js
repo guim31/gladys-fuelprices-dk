@@ -7,198 +7,175 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
-import { SCENE_ACTIONS } from '../src/scenes.js';
-import { WIDGETS } from '../src/widgets.js';
-import { DEFAULT_CONFIG } from '../src/config.js';
+import {
+  ACTION_KEY,
+  DROP_SIZES,
+  PRICE_BELOW,
+  PRICE_DROP,
+  THRESHOLDS,
+  TRIGGER_KEYS,
+} from '../src/app.js';
+import {
+  COMPANIES,
+  DEFAULT_CONFIG,
+  INTERVAL_MAX_MINUTES,
+  INTERVAL_MIN_MINUTES,
+  LANGUAGES,
+  RADIUS_MAX_KM,
+  RADIUS_MIN_KM,
+} from '../src/config.js';
+import { FUELS, FUEL_KEYS } from '../src/fuels.js';
+import { WIDGET_KEY } from '../src/widgets.js';
+import { HOUR, createStations, createWorld } from './helpers/world.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
-// Every list of form fields the manifest can declare (same field grammar).
-const allFields = [
-  ...(manifest.config_schema ?? []),
-  ...(manifest.contact_schema ?? []),
-  ...[
-    ...(manifest.actions ?? []),
-    ...(manifest.scene_triggers ?? []),
-    ...(manifest.scene_actions ?? []),
-  ].flatMap((item) => item.fields ?? []),
-  ...(manifest.widgets ?? []).flatMap((widget) => widget.settings ?? []),
-];
-
-// Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
-
-// Manifest fields older Gladys releases reject as unknown, with the first
-// release accepting them. The store validator refuses a manifest whose
-// `gladys_version` minimum is lower: these tests catch it before a release.
-const CAPABILITY_FIELDS = ['scene_triggers', 'scene_actions', 'widgets'];
-const CAPABILITY_MIN_GLADYS_VERSION = [5, 1, 0];
-const CATEGORIES_MIN_GLADYS_VERSION = [4, 86, 0];
-
 const keysOf = (list) => (list ?? []).map((entry) => entry.key);
+const field = (key) => manifest.config_schema.find((f) => f.key === key);
+const trigger = (key) => manifest.scene_triggers.find((t) => t.key === key);
 
-// Minimum version of the manifest `gladys_version` range, e.g. [5, 1, 0].
-function minGladysVersion() {
-  const match = manifest.gladys_version.match(/>=\s*(\d+)\.(\d+)\.(\d+)/);
-  assert.ok(match, 'gladys_version must declare a minimum version');
-  return match.slice(1).map(Number);
-}
-
-function isAtLeast(version, required) {
-  for (let i = 0; i < required.length; i += 1) {
-    if (version[i] !== required[i]) {
-      return version[i] > required[i];
-    }
-  }
-  return true;
-}
-
-test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
-  for (const action of manifest.actions ?? []) {
-    assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
-  }
-});
-
-test('declaring catalog categories requires Gladys >= 4.86.0', () => {
-  // The store vocabulary itself is checked by the store validator (unknown
-  // keys are dropped with a warning there) — what this test pins is the
-  // coupling rule: older cores reject any unknown manifest field, so a
-  // manifest declaring `categories` must not claim compatibility below the
-  // first release that accepts it.
-  assert.ok(manifest.categories.length >= 1 && manifest.categories.length <= 3);
-  assert.ok(
-    isAtLeast(minGladysVersion(), CATEGORIES_MIN_GLADYS_VERSION),
-    `categories requires gladys_version >= 4.86.0, got "${manifest.gladys_version}"`,
+test('identity: name, image, cover, cloud transport, categories, Denmark, location', () => {
+  assert.equal(manifest.name, 'Fuelprices.dk');
+  assert.equal(manifest.type, 'device');
+  assert.match(manifest.docker_image, /^ghcr\.io\/guim31\/gladys-fuelprices-dk:/);
+  assert.equal(
+    manifest.cover_image,
+    'https://raw.githubusercontent.com/guim31/gladys-fuelprices-dk/main/cover.png',
   );
-});
-
-test('declaring scene triggers, scene actions or widgets requires Gladys >= 5.1.0', () => {
-  const declared = CAPABILITY_FIELDS.filter((field) => manifest[field] !== undefined);
-  assert.ok(declared.length > 0, 'the template demonstrates the capability fields');
-  assert.ok(
-    isAtLeast(minGladysVersion(), CAPABILITY_MIN_GLADYS_VERSION),
-    `${declared.join(', ')} requires gladys_version >= 5.1.0, got "${manifest.gladys_version}"`,
-  );
-});
-
-test('every scene_actions key has an onSceneAction handler, and vice versa', () => {
-  const declared = keysOf(manifest.scene_actions);
-  for (const key of declared) {
-    assert.equal(typeof SCENE_ACTIONS[key], 'function', `scene action "${key}" has no handler`);
-  }
-  for (const key of Object.keys(SCENE_ACTIONS)) {
-    assert.ok(declared.includes(key), `handler "${key}" is not declared in scene_actions`);
-  }
-});
-
-test('every widgets key has an onWidgetGet handler, and vice versa', () => {
-  const declared = keysOf(manifest.widgets);
-  for (const key of declared) {
-    assert.equal(typeof WIDGETS[key]?.get, 'function', `widget "${key}" has no content handler`);
-  }
-  for (const key of Object.keys(WIDGETS)) {
-    assert.ok(declared.includes(key), `widget "${key}" is not declared in widgets`);
-  }
-});
-
-test('every scene trigger the code fires is declared in scene_triggers, and vice versa', () => {
-  // An undeclared key is a 404 on publishSceneEvent; a declared key nobody
-  // fires is a dead card in the scene editor.
-  const declared = keysOf(manifest.scene_triggers);
-  for (const key of SCENE_TRIGGER_KEYS) {
-    assert.ok(declared.includes(key), `trigger "${key}" is fired but not declared`);
-  }
-  for (const key of declared) {
-    assert.ok(SCENE_TRIGGER_KEYS.includes(key), `trigger "${key}" is declared but never fired`);
-  }
-});
-
-test('config_schema defaults stay consistent with DEFAULT_CONFIG', () => {
-  for (const field of manifest.config_schema) {
-    if (field.default !== undefined) {
-      assert.equal(
-        DEFAULT_CONFIG[field.key],
-        field.default,
-        `DEFAULT_CONFIG.${field.key} must match the manifest default`,
-      );
-    }
-  }
-});
-
-test('section fields are purely presentational', () => {
-  const sections = manifest.config_schema.filter((f) => f.type === 'section');
-  assert.ok(sections.length > 0, 'the template demonstrates at least one section block');
-  for (const section of sections) {
-    // A section stores NO value: declaring `required`, `default` or
-    // `placeholder` on it rejects the manifest, and its key must never leak
-    // into the config the code manipulates.
-    assert.equal(section.required, undefined, `section "${section.key}" must not be required`);
-    assert.equal(section.default, undefined, `section "${section.key}" must not have a default`);
-    assert.equal(
-      section.placeholder,
-      undefined,
-      `section "${section.key}" must not have a placeholder`,
-    );
-    assert.ok(section.label?.en, `section "${section.key}" needs an English label`);
-    assert.ok(
-      !(section.key in DEFAULT_CONFIG),
-      `section "${section.key}" stores no value and must not appear in DEFAULT_CONFIG`,
-    );
-    for (const link of section.links ?? []) {
-      assert.match(link.url, /^https:\/\//, 'section links must be https');
-    }
-  }
-});
-
-test('dynamic selects declare a source and no static options', () => {
-  const dynamicSelects = allFields.filter((f) => f.source !== undefined);
-  assert.ok(dynamicSelects.length > 0, 'the template demonstrates a dynamic select');
-  for (const field of dynamicSelects) {
-    assert.equal(field.source, 'devices', 'the only core-defined source in V1 is "devices"');
-    assert.equal(
-      field.options,
-      undefined,
-      `field "${field.key}": declaring source and options together rejects the manifest`,
-    );
-  }
+  assert.deepEqual(manifest.transports, ['cloud']);
+  assert.deepEqual(manifest.categories, ['transport', 'energy']);
+  assert.deepEqual(manifest.countries, ['DK']);
+  // getHouses() needs it (403 otherwise).
+  assert.equal(manifest.location, true);
+  // `countries` needs Gladys 5.3.0 (and covers the 5.1.0 of the triggers and widget).
+  assert.equal(manifest.gladys_version, '>=5.3.0');
 });
 
 test('the manifest version is the package version, and the image is tagged with it', () => {
-  // The Release workflow writes all three: a mismatch means one was edited by
-  // hand, and Gladys would offer a version whose image is another one.
   assert.equal(manifest.version, pkg.version, 'manifest version must match package.json');
-  assert.ok(
-    manifest.docker_image.endsWith(`:${manifest.version}`),
-    `docker_image must be tagged :${manifest.version}, got "${manifest.docker_image}"`,
+  assert.ok(manifest.docker_image.endsWith(`:${manifest.version}`));
+});
+
+test('two triggers, a widget, an action, no scene action', () => {
+  assert.deepEqual(keysOf(manifest.scene_triggers), TRIGGER_KEYS);
+  assert.deepEqual(keysOf(manifest.widgets), [WIDGET_KEY]);
+  assert.deepEqual(keysOf(manifest.actions), [ACTION_KEY]);
+  // An action applies no `default` and cannot fill a secret (Gladys#3154, #3155).
+  assert.equal(manifest.actions[0].fields, undefined);
+  assert.equal(manifest.scene_actions, undefined);
+});
+
+test('config_schema defaults stay consistent with DEFAULT_CONFIG', () => {
+  const valued = manifest.config_schema.filter((f) => f.type !== 'section');
+  assert.deepEqual(keysOf(valued).sort(), Object.keys(DEFAULT_CONFIG).sort());
+  for (const f of valued) {
+    if (f.default !== undefined) {
+      assert.deepEqual(DEFAULT_CONFIG[f.key], f.default, f.key);
+    }
+  }
+  assert.equal(field('api_key').type, 'secret');
+  assert.equal(field('api_key').required, true);
+  assert.deepEqual(
+    field('language').options.map((o) => o.value),
+    LANGUAGES,
+  );
+  assert.deepEqual(
+    field('companies').options.map((o) => [o.value, o.label.en]),
+    Object.entries(COMPANIES),
+  );
+  // Number fields are rendered without `step`: integers only.
+  assert.equal(field('radius_km').min, RADIUS_MIN_KM);
+  assert.equal(field('radius_km').max, RADIUS_MAX_KM);
+  assert.equal(field('interval_minutes').min, INTERVAL_MIN_MINUTES);
+  assert.equal(field('interval_minutes').max, INTERVAL_MAX_MINUTES);
+  for (const key of ['radius_km', 'interval_minutes']) {
+    assert.ok(Number.isInteger(field(key).default), key);
+  }
+});
+
+test('every fuel option is a fuel of the code, named like the code', () => {
+  for (const options of [
+    field('fuels').options,
+    trigger(PRICE_DROP).fields.find((f) => f.key === 'fuel').options,
+    trigger(PRICE_BELOW).fields.find((f) => f.key === 'fuel').options,
+  ]) {
+    assert.deepEqual(
+      options.map((o) => o.value),
+      FUEL_KEYS,
+    );
+    for (const option of options) {
+      assert.deepEqual(option.label, FUELS[option.value].name);
+    }
+  }
+});
+
+test('the drop sizes and the round values of the triggers are the ones of the code', () => {
+  assert.deepEqual(
+    trigger(PRICE_DROP)
+      .fields.find((f) => f.key === 'drop_size')
+      .options.map((o) => o.value),
+    DROP_SIZES.map((s) => s.key),
+  );
+  const threshold = trigger(PRICE_BELOW).fields.find((f) => f.key === 'threshold');
+  assert.deepEqual(
+    threshold.options.map((o) => o.value),
+    THRESHOLDS,
+  );
+  assert.equal(threshold.type, 'select');
+});
+
+test('the widget settings: a device of the integration, and the details hidden by a setting', () => {
+  const settings = manifest.widgets[0].settings;
+  assert.deepEqual(keysOf(settings), ['device', 'show_details']);
+  assert.equal(settings[0].source, 'devices');
+  assert.equal(settings[1].default, true);
+});
+
+test('the configuration links the key registration and the API, and says not affiliated', () => {
+  const intro = field('intro');
+  assert.match(intro.description.en, /Not affiliated with Fuelprices\.dk/);
+  assert.match(intro.description.fr, /Sans lien avec Fuelprices\.dk/);
+  assert.deepEqual(
+    intro.links.map((l) => l.url),
+    ['https://fuelprices.dk/registrer', 'https://fuelprices.dk/api/docs'],
   );
 });
 
 test('the catalog description holds 10 to 100 characters per language', () => {
-  // A store rule (the catalog card is short): a longer text rejects the
-  // manifest.
-  assert.ok(manifest.description.en, 'the description needs an English text');
   for (const [lang, text] of Object.entries(manifest.description)) {
-    assert.ok(
-      text.length >= 10 && text.length <= 100,
-      `description.${lang} has ${text.length} characters (10 to 100 allowed)`,
-    );
+    assert.ok(text.length >= 10 && text.length <= 100, `description.${lang}: ${text.length}`);
   }
 });
 
-test('field placeholders are multi-language objects', () => {
-  // Like `label` and `description`: a plain string rejects the manifest.
-  const withPlaceholder = allFields.filter((f) => f.placeholder !== undefined);
-  assert.ok(withPlaceholder.length > 0, 'the template demonstrates a placeholder');
-  for (const field of withPlaceholder) {
-    assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
-    assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);
+test('the triggers send exactly their declared fields and variables, with their types', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await createStations(world, [1234, 2102]);
+  world.api.setPrice(1234, 'Diesel', '11.95');
+  world.api.setPrice(2102, 'Blyfri 95', '13.95');
+  world.clock.advance(HOUR);
+  await world.app.tick();
+  for (const key of TRIGGER_KEYS) {
+    const declaration = trigger(key);
+    const events = world.fake.sceneEvents.filter((e) => e.key === key);
+    assert.ok(events.length >= 2, key);
+    const declared = [...keysOf(declaration.fields), ...keysOf(declaration.variables)];
+    for (const { data } of events) {
+      assert.deepEqual(Object.keys(data).sort(), [...new Set(declared)].sort(), key);
+      for (const variable of declaration.variables) {
+        assert.equal(typeof data[variable.key], variable.type, `${key}.${variable.key}`);
+      }
+      // The filters compare with the event value of the same key.
+      for (const filter of declaration.fields.filter((f) => f.options)) {
+        assert.ok(
+          filter.options.some((o) => o.value === data[filter.key]),
+          `${key}.${filter.key} = ${data[filter.key]}`,
+        );
+      }
+      assert.ok(world.gladys.devices.some((d) => d.external_id === data.device));
+    }
   }
 });

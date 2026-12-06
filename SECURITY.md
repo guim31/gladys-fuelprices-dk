@@ -30,6 +30,13 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores the Fuelprices.dk API key in the Gladys configuration
+(a `secret` field), sends it only to `https://fuelprices.dk` in the
+`X-API-KEY` header, and never logs it. It sends nothing else than the area
+searched around the house and the ids of the stations followed. Under `/data`
+it keeps only the last prices seen per device (for the scene triggers): no
+secret, no position.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the Fuelprices.dk service.

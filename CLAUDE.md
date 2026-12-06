@@ -31,16 +31,18 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+index.js                          SDK wiring only: registerHandlers() before connect()
+src/app.js                        timer, discovery, states, triggers, action, widget handlers
+src/api.js                        Fuelprices.dk client (X-API-KEY, /v1/stations/all, /v1/stations/bulk)
+src/fuels.js                      fuel families, product name -> family, price parsing
+src/devices.js                    station and cheapest devices, their states
+src/widgets.js                    the "Fuel prices" widget content
+src/i18n.js                       every text, in en/fr/de/es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+src/geo.js, store.js, issues.js   distances, /data persistence, once-only failure logs
+gladys-assistant-integration.json manifest: config_schema, action, triggers, widget
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, SDK fake Gladys + fake Fuelprices.dk (test/helpers)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +261,27 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Fuelprices.dk (cette intégration)
+
+- API documentée (OpenAPI 1.0.0) : https://fuelprices.dk/api/docs, schéma
+  https://fuelprices.dk/api/openapi.json. Gratuite, « fair use », clé personnelle envoyée par e-mail
+  après inscription (https://fuelprices.dk/registrer), en-tête `X-API-KEY`. Aucune limite chiffrée
+  publiée : la HA (cœur 2026.8, `fuelprices_dk`, lib `pybraendstofpriser` de MTrab) lit toutes les
+  heures ; ici 60 min par défaut, 30 au moins.
+- Réponses réelles relevées sans clé : 401 `{"detail":"Not authenticated"}`, mauvaise clé 401
+  `{"detail":"Unauthorized - User not found"}`. Le reste (formes des stations, prix) vient du schéma,
+  de la fixture HA et des noms de produits du site : **aucune réponse réelle avec clé**, la session
+  n'en avait pas.
+- `/v1/stations/bulk?station_ids=` : jusqu'à 1000 ids, paginé, prix **en chaînes**, stations
+  inactives `inactive: true` sans prix, ids inconnus omis. `/v1/stations/all?bbox=minLng,minLat,maxLng,maxLat&station_category=fuel|charging` pour la découverte.
+- Les noms de produits varient d'une compagnie à l'autre : regroupement en familles comme la carte du
+  site (fonction de son bundle : diesel+plus/premium -> Diesel +, diesel+hvo/bio -> HVO, 100 -> 100,
+  92, 95/blyfri/e10). Écart volontaire : « 98 » va avec 100 (le site le classe en 95). Recharge :
+  unité kWh ou catégorie `charging`, AC/DC d'après le nom ou la puissance (>= 50 kW = DC).
+- `station.last_update` arrive sans fuseau ; **hypothèse non vérifiée : UTC**.
+- Pas d'unité couronne dans Gladys : `currency/decimal` sans unité, « kr/l » dans le nom.
+- Le site embarque une clé pour son propre front : ne jamais s'en servir.
+- Déclencheur « sous une valeur » : le cœur ne compare qu'en égalité, donc un `select` de valeurs
+  rondes (1,00 à 20,00 kr par 0,50) et un événement par valeur franchie (10 au plus). « Baisse de X
+  øre » : un `multi_select` de tranches (l'événement porte une seule tranche).

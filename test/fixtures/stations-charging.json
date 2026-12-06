@@ -1,0 +1,61 @@
+[
+  {
+    "company": {
+      "id": 21,
+      "company": "Clever",
+      "url": "https://clever.dk",
+      "supports_fuel": false,
+      "supports_charging": true
+    },
+    "station": {
+      "id": 9001,
+      "identifier": 63010,
+      "name": "Clever Aarhus C",
+      "address": "Ladevej 1, 8000 Aarhus C",
+      "latitude": 56.156,
+      "longitude": 10.208,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "charging"
+    },
+    "prices": {
+      "AC • 22 kW": "3.99",
+      "DC • 150 kW": "5.49"
+    },
+    "price_units": {
+      "AC • 22 kW": "kr/kWh",
+      "DC • 150 kW": "kr/kWh"
+    },
+    "price_kinds": {
+      "AC • 22 kW": "station",
+      "DC • 150 kW": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 6,
+      "company": "OK",
+      "url": "https://www.ok.dk",
+      "supports_fuel": true,
+      "supports_charging": true
+    },
+    "station": {
+      "id": 9002,
+      "identifier": 63017,
+      "name": "OK Lynlader Viby",
+      "address": "Strømvej 2, 8260 Viby J",
+      "latitude": 56.135,
+      "longitude": 10.165,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "charging"
+    },
+    "prices": {
+      "Lynlader": "4.75"
+    },
+    "price_units": {
+      "Lynlader": "kr/kWh"
+    },
+    "price_kinds": {
+      "Lynlader": "station"
+    }
+  }
+]

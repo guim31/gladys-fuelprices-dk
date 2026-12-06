@@ -1,177 +1,1224 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Fuelprices.dk",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Fuel and charging prices of the stations of Denmark, from the Fuelprices.dk API (free key).",
+    "fr": "Prix des carburants et de la recharge des stations du Danemark, API Fuelprices.dk (clé gratuite).",
+    "de": "Kraftstoff- und Ladepreise der Tankstellen in Dänemark, über die Fuelprices.dk-API (Gratis-Key).",
+    "es": "Precios de carburantes y recarga en gasolineras de Dinamarca, API de Fuelprices.dk (clave gratis)."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-fuelprices-dk:1.0.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-fuelprices-dk/main/cover.png",
+  "categories": ["transport", "energy"],
+  "countries": ["DK"],
+  "transports": ["cloud"],
+  "location": true,
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Fuelprices.dk API",
+        "fr": "API Fuelprices.dk",
+        "de": "Fuelprices.dk-API",
+        "es": "API de Fuelprices.dk"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The prices of the Danish fuel companies, gathered by Fuelprices.dk. Create a free account on fuelprices.dk: the API key comes by e-mail. The stations around the house located in Gladys are listed in Discovery. Not affiliated with Fuelprices.dk.",
+        "fr": "Les prix des compagnies pétrolières danoises, rassemblés par Fuelprices.dk. Créez un compte gratuit sur fuelprices.dk : la clé d’API arrive par e-mail. Les stations autour de la maison placée dans Gladys sont listées dans Découverte. Sans lien avec Fuelprices.dk.",
+        "de": "Die Preise der dänischen Mineralölgesellschaften, gesammelt von Fuelprices.dk. Lege ein kostenloses Konto auf fuelprices.dk an: der API-Schlüssel kommt per E-Mail. Die Tankstellen um das in Gladys verortete Haus stehen in der Erkennung. Nicht mit Fuelprices.dk verbunden.",
+        "es": "Los precios de las compañías petroleras danesas, reunidos por Fuelprices.dk. Cree una cuenta gratuita en fuelprices.dk: la clave de API llega por correo. Las gasolineras alrededor de la casa ubicada en Gladys se listan en Descubrimiento. Sin relación con Fuelprices.dk."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://fuelprices.dk/registrer",
+          "label": {
+            "en": "Get a free API key",
+            "fr": "Obtenir une clé d’API gratuite",
+            "de": "Kostenlosen API-Schlüssel holen",
+            "es": "Obtener una clave de API gratuita"
+          }
+        },
+        {
+          "url": "https://fuelprices.dk/api/docs",
+          "label": {
+            "en": "API documentation",
+            "fr": "Documentation de l’API",
+            "de": "API-Dokumentation",
+            "es": "Documentación de la API"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "fr": "Clé d’API",
+        "de": "API-Schlüssel",
+        "es": "Clave de API"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Sent by e-mail by Fuelprices.dk after registration.",
+        "fr": "Envoyée par e-mail par Fuelprices.dk après l’inscription.",
+        "de": "Von Fuelprices.dk nach der Anmeldung per E-Mail geschickt.",
+        "es": "Enviada por correo por Fuelprices.dk tras el registro."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "fuels",
+      "type": "multi_select",
+      "label": {
+        "en": "Fuels to follow",
+        "fr": "Carburants à suivre",
+        "de": "Verfolgte Kraftstoffe",
+        "es": "Carburantes a seguir"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "Each company names its products its own way: they are grouped like on the fuelprices.dk map. Charging: the charging stations.",
+        "fr": "Chaque compagnie nomme ses produits à sa façon : ils sont regroupés comme sur la carte de fuelprices.dk. Recharge : les bornes de recharge.",
+        "de": "Jede Gesellschaft benennt ihre Produkte anders: sie werden wie auf der Karte von fuelprices.dk gruppiert. Laden: die Ladestationen.",
+        "es": "Cada compañía nombra sus productos a su manera: se agrupan como en el mapa de fuelprices.dk. Carga: los puntos de recarga."
+      },
       "required": false,
-      "default": "celsius",
+      "default": ["octane_95", "diesel"],
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "octane_92",
+          "label": {
+            "en": "Unleaded 92",
+            "fr": "Sans plomb 92",
+            "de": "Benzin 92",
+            "es": "Gasolina 92"
+          }
+        },
+        {
+          "value": "octane_95",
+          "label": {
+            "en": "Unleaded 95",
+            "fr": "Sans plomb 95",
+            "de": "Super 95",
+            "es": "Gasolina 95"
+          }
+        },
+        {
+          "value": "octane_100",
+          "label": {
+            "en": "Unleaded 98-100",
+            "fr": "Sans plomb 98-100",
+            "de": "Super Plus 98-100",
+            "es": "Gasolina 98-100"
+          }
+        },
+        {
+          "value": "diesel",
+          "label": {
+            "en": "Diesel",
+            "fr": "Gazole",
+            "de": "Diesel",
+            "es": "Gasóleo"
+          }
+        },
+        {
+          "value": "diesel_plus",
+          "label": {
+            "en": "Premium diesel",
+            "fr": "Gazole premium",
+            "de": "Premium-Diesel",
+            "es": "Gasóleo premium"
+          }
+        },
+        {
+          "value": "hvo",
+          "label": {
+            "en": "HVO diesel",
+            "fr": "Gazole HVO",
+            "de": "HVO-Diesel",
+            "es": "Gasóleo HVO"
+          }
+        },
+        {
+          "value": "charging_ac",
+          "label": {
+            "en": "AC charging",
+            "fr": "Recharge AC",
+            "de": "AC-Laden",
+            "es": "Carga AC"
+          }
+        },
+        {
+          "value": "charging_dc",
+          "label": {
+            "en": "DC fast charging",
+            "fr": "Recharge rapide DC",
+            "de": "DC-Schnellladen",
+            "es": "Carga rápida DC"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "companies",
+      "type": "multi_select",
+      "label": {
+        "en": "Companies",
+        "fr": "Compagnies",
+        "de": "Gesellschaften",
+        "es": "Compañías"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "The fuel stations listed in Discovery. None selected: all of them.",
+        "fr": "Les stations-service listées dans Découverte. Aucune cochée : toutes.",
+        "de": "Die in der Erkennung gelisteten Tankstellen. Keine gewählt: alle.",
+        "es": "Las gasolineras listadas en Descubrimiento. Ninguna marcada: todas."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": [],
+      "options": [
+        {
+          "value": "circlek",
+          "label": {
+            "en": "Circle K",
+            "fr": "Circle K",
+            "de": "Circle K",
+            "es": "Circle K"
+          }
+        },
+        {
+          "value": "f24",
+          "label": {
+            "en": "F24",
+            "fr": "F24",
+            "de": "F24",
+            "es": "F24"
+          }
+        },
+        {
+          "value": "goon",
+          "label": {
+            "en": "Go'on",
+            "fr": "Go'on",
+            "de": "Go'on",
+            "es": "Go'on"
+          }
+        },
+        {
+          "value": "ingo",
+          "label": {
+            "en": "Ingo",
+            "fr": "Ingo",
+            "de": "Ingo",
+            "es": "Ingo"
+          }
+        },
+        {
+          "value": "oil",
+          "label": {
+            "en": "OIL! tank & go",
+            "fr": "OIL! tank & go",
+            "de": "OIL! tank & go",
+            "es": "OIL! tank & go"
+          }
+        },
+        {
+          "value": "ok",
+          "label": {
+            "en": "OK",
+            "fr": "OK",
+            "de": "OK",
+            "es": "OK"
+          }
+        },
+        {
+          "value": "q8",
+          "label": {
+            "en": "Q8",
+            "fr": "Q8",
+            "de": "Q8",
+            "es": "Q8"
+          }
+        },
+        {
+          "value": "shell",
+          "label": {
+            "en": "Shell",
+            "fr": "Shell",
+            "de": "Shell",
+            "es": "Shell"
+          }
+        },
+        {
+          "value": "unox",
+          "label": {
+            "en": "Uno-X",
+            "fr": "Uno-X",
+            "de": "Uno-X",
+            "es": "Uno-X"
+          }
+        }
+      ]
+    },
+    {
+      "key": "radius_km",
+      "type": "number",
+      "label": {
+        "en": "Search radius (km)",
+        "fr": "Rayon de recherche (km)",
+        "de": "Suchradius (km)",
+        "es": "Radio de búsqueda (km)"
+      },
+      "description": {
+        "en": "Around the house located in Gladys: the stations listed in Discovery.",
+        "fr": "Autour de la maison placée dans Gladys : les stations listées dans Découverte.",
+        "de": "Um das in Gladys verortete Haus: die in der Erkennung gelisteten Tankstellen.",
+        "es": "Alrededor de la casa ubicada en Gladys: las gasolineras listadas en Descubrimiento."
+      },
+      "required": false,
+      "default": 5,
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "interval_minutes",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (minutes)",
+        "fr": "Intervalle de mise à jour (minutes)",
+        "de": "Aktualisierungsintervall (Minuten)",
+        "es": "Intervalo de actualización (minutos)"
+      },
+      "description": {
+        "en": "30 minutes at least: the free API is under a fair-use policy.",
+        "fr": "30 minutes au moins : l’API gratuite est soumise à un usage raisonnable.",
+        "de": "Mindestens 30 Minuten: die kostenlose API unterliegt einer Fair-Use-Regel.",
+        "es": "30 minutos como mínimo: la API gratuita está sujeta a un uso razonable."
+      },
+      "required": false,
+      "default": 60,
+      "min": 30,
+      "max": 1440
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the names",
+        "fr": "Langue des noms",
+        "de": "Sprache der Namen",
+        "es": "Idioma de los nombres"
+      },
+      "description": {
+        "en": "Device and feature names (fixed when a device is added), triggers and messages.",
+        "fr": "Noms des appareils et fonctionnalités (figés à l’ajout d’un appareil), déclencheurs et messages.",
+        "de": "Namen der Geräte und Funktionen (beim Hinzufügen festgelegt), Auslöser und Meldungen.",
+        "es": "Nombres de dispositivos y funciones (fijados al añadir un dispositivo), disparadores y mensajes."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_api",
+      "label": {
+        "en": "Test the API key",
+        "fr": "Tester la clé d’API",
+        "de": "API-Schlüssel testen",
+        "es": "Probar la clave de API"
+      },
+      "description": {
+        "en": "Reads Fuelprices.dk now: stations around the house, followed, and the cheapest price.",
+        "fr": "Lit Fuelprices.dk tout de suite : stations autour de la maison, suivies, et le prix le plus bas.",
+        "de": "Liest Fuelprices.dk sofort: Tankstellen ums Haus, verfolgte und der niedrigste Preis.",
+        "es": "Lee Fuelprices.dk ahora: gasolineras cerca de casa, seguidas y el precio más bajo."
+      },
+      "timeout_seconds": 90
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "price_drop",
+      "label": {
+        "en": "Fuel price drop",
+        "fr": "Baisse du prix d’un carburant",
+        "de": "Kraftstoffpreis gesunken",
+        "es": "Bajada del precio de un carburante"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A price falls on a station added in Gladys, or on the cheapest device, by a size you choose.",
+        "fr": "Un prix baisse sur une station ajoutée dans Gladys, ou sur l’appareil du moins cher, d’un montant choisi.",
+        "de": "Ein Preis sinkt bei einer in Gladys hinzugefügten Tankstelle oder beim Gerät des günstigsten Preises, um einen gewählten Betrag.",
+        "es": "Un precio baja en una gasolinera añadida en Gladys, o en el dispositivo del más barato, en la cantidad elegida."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Station or cheapest device",
+            "fr": "Station ou appareil du moins cher",
+            "de": "Tankstelle oder Gerät des günstigsten Preises",
+            "es": "Gasolinera o dispositivo del más barato"
+          },
+          "description": {
+            "en": "Leave empty for any device.",
+            "fr": "Laisser vide pour tout appareil.",
+            "de": "Leer lassen für jedes Gerät.",
+            "es": "Deje vacío para cualquier dispositivo."
+          }
         },
         {
-          "key": "target",
+          "key": "fuel",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Fuels",
+            "fr": "Carburants",
+            "de": "Kraftstoffe",
+            "es": "Carburantes"
+          },
+          "description": {
+            "en": "Leave empty for any fuel.",
+            "fr": "Laisser vide pour tout carburant.",
+            "de": "Leer lassen für jeden Kraftstoff.",
+            "es": "Deje vacío para cualquier carburante."
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "octane_92",
+              "label": {
+                "en": "Unleaded 92",
+                "fr": "Sans plomb 92",
+                "de": "Benzin 92",
+                "es": "Gasolina 92"
+              }
+            },
+            {
+              "value": "octane_95",
+              "label": {
+                "en": "Unleaded 95",
+                "fr": "Sans plomb 95",
+                "de": "Super 95",
+                "es": "Gasolina 95"
+              }
+            },
+            {
+              "value": "octane_100",
+              "label": {
+                "en": "Unleaded 98-100",
+                "fr": "Sans plomb 98-100",
+                "de": "Super Plus 98-100",
+                "es": "Gasolina 98-100"
+              }
+            },
+            {
+              "value": "diesel",
+              "label": {
+                "en": "Diesel",
+                "fr": "Gazole",
+                "de": "Diesel",
+                "es": "Gasóleo"
+              }
+            },
+            {
+              "value": "diesel_plus",
+              "label": {
+                "en": "Premium diesel",
+                "fr": "Gazole premium",
+                "de": "Premium-Diesel",
+                "es": "Gasóleo premium"
+              }
+            },
+            {
+              "value": "hvo",
+              "label": {
+                "en": "HVO diesel",
+                "fr": "Gazole HVO",
+                "de": "HVO-Diesel",
+                "es": "Gasóleo HVO"
+              }
+            },
+            {
+              "value": "charging_ac",
+              "label": {
+                "en": "AC charging",
+                "fr": "Recharge AC",
+                "de": "AC-Laden",
+                "es": "Carga AC"
+              }
+            },
+            {
+              "value": "charging_dc",
+              "label": {
+                "en": "DC fast charging",
+                "fr": "Recharge rapide DC",
+                "de": "DC-Schnellladen",
+                "es": "Carga rápida DC"
+              }
+            }
+          ]
+        },
+        {
+          "key": "drop_size",
+          "type": "multi_select",
+          "label": {
+            "en": "Size of the drop",
+            "fr": "Ampleur de la baisse",
+            "de": "Höhe der Senkung",
+            "es": "Magnitud de la bajada"
+          },
+          "description": {
+            "en": "Tick every size to keep: the last three for drops of 25 øre or more. Empty: any drop.",
+            "fr": "Cochez chaque ampleur voulue : les trois dernières pour une baisse de 25 øre ou plus. Vide : toute baisse.",
+            "de": "Hake jede gewünschte Höhe an: die letzten drei für 25 Øre oder mehr. Leer: jede Senkung.",
+            "es": "Marque cada magnitud deseada: las tres últimas para bajadas de 25 øre o más. Vacío: cualquier bajada."
+          },
+          "options": [
+            {
+              "value": "lt_10",
+              "label": {
+                "en": "1 to 9 øre",
+                "fr": "1 à 9 øre",
+                "de": "1 bis 9 Øre",
+                "es": "1 a 9 øre"
+              }
+            },
+            {
+              "value": "10_24",
+              "label": {
+                "en": "10 to 24 øre",
+                "fr": "10 à 24 øre",
+                "de": "10 bis 24 Øre",
+                "es": "10 a 24 øre"
+              }
+            },
+            {
+              "value": "25_49",
+              "label": {
+                "en": "25 to 49 øre",
+                "fr": "25 à 49 øre",
+                "de": "25 bis 49 Øre",
+                "es": "25 a 49 øre"
+              }
+            },
+            {
+              "value": "50_99",
+              "label": {
+                "en": "50 to 99 øre",
+                "fr": "50 à 99 øre",
+                "de": "50 bis 99 Øre",
+                "es": "50 a 99 øre"
+              }
+            },
+            {
+              "value": "100_plus",
+              "label": {
+                "en": "1 krone or more",
+                "fr": "1 couronne ou plus",
+                "de": "1 Krone oder mehr",
+                "es": "1 corona o más"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "station",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Tankstelle",
+            "es": "Gasolinera"
+          }
+        },
+        {
+          "key": "fuel_name",
+          "type": "string",
+          "label": {
+            "en": "Fuel",
+            "fr": "Carburant",
+            "de": "Kraftstoff",
+            "es": "Carburante"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "New price (kr)",
+            "fr": "Nouveau prix (kr)",
+            "de": "Neuer Preis (kr)",
+            "es": "Nuevo precio (kr)"
+          }
+        },
+        {
+          "key": "previous_price",
+          "type": "number",
+          "label": {
+            "en": "Previous price (kr)",
+            "fr": "Prix précédent (kr)",
+            "de": "Vorheriger Preis (kr)",
+            "es": "Precio anterior (kr)"
+          }
+        },
+        {
+          "key": "drop_ore",
+          "type": "number",
+          "label": {
+            "en": "Drop (øre)",
+            "fr": "Baisse (øre)",
+            "de": "Senkung (Øre)",
+            "es": "Bajada (øre)"
+          }
         }
       ]
-    }
-  ],
-  "scene_actions": [
+    },
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "price_below",
+      "label": {
+        "en": "Fuel price below a value",
+        "fr": "Prix d’un carburant sous une valeur",
+        "de": "Kraftstoffpreis unter einem Wert",
+        "es": "Precio de un carburante bajo un valor"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "A price falls under the chosen value, on a station added in Gladys or on the cheapest device.",
+        "fr": "Un prix passe sous la valeur choisie, sur une station ajoutée dans Gladys ou sur l’appareil du moins cher.",
+        "de": "Ein Preis fällt unter den gewählten Wert, bei einer in Gladys hinzugefügten Tankstelle oder beim Gerät des günstigsten Preises.",
+        "es": "Un precio baja del valor elegido, en una gasolinera añadida en Gladys o en el dispositivo del más barato."
+      },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Station or cheapest device",
+            "fr": "Station ou appareil du moins cher",
+            "de": "Tankstelle oder Gerät des günstigsten Preises",
+            "es": "Gasolinera o dispositivo del más barato"
+          },
+          "description": {
+            "en": "Leave empty for any device.",
+            "fr": "Laisser vide pour tout appareil.",
+            "de": "Leer lassen für jedes Gerät.",
+            "es": "Deje vacío para cualquier dispositivo."
+          }
+        },
+        {
+          "key": "fuel",
+          "type": "multi_select",
+          "label": {
+            "en": "Fuels",
+            "fr": "Carburants",
+            "de": "Kraftstoffe",
+            "es": "Carburantes"
+          },
+          "description": {
+            "en": "Leave empty for any fuel.",
+            "fr": "Laisser vide pour tout carburant.",
+            "de": "Leer lassen für jeden Kraftstoff.",
+            "es": "Deje vacío para cualquier carburante."
+          },
+          "options": [
+            {
+              "value": "octane_92",
+              "label": {
+                "en": "Unleaded 92",
+                "fr": "Sans plomb 92",
+                "de": "Benzin 92",
+                "es": "Gasolina 92"
+              }
+            },
+            {
+              "value": "octane_95",
+              "label": {
+                "en": "Unleaded 95",
+                "fr": "Sans plomb 95",
+                "de": "Super 95",
+                "es": "Gasolina 95"
+              }
+            },
+            {
+              "value": "octane_100",
+              "label": {
+                "en": "Unleaded 98-100",
+                "fr": "Sans plomb 98-100",
+                "de": "Super Plus 98-100",
+                "es": "Gasolina 98-100"
+              }
+            },
+            {
+              "value": "diesel",
+              "label": {
+                "en": "Diesel",
+                "fr": "Gazole",
+                "de": "Diesel",
+                "es": "Gasóleo"
+              }
+            },
+            {
+              "value": "diesel_plus",
+              "label": {
+                "en": "Premium diesel",
+                "fr": "Gazole premium",
+                "de": "Premium-Diesel",
+                "es": "Gasóleo premium"
+              }
+            },
+            {
+              "value": "hvo",
+              "label": {
+                "en": "HVO diesel",
+                "fr": "Gazole HVO",
+                "de": "HVO-Diesel",
+                "es": "Gasóleo HVO"
+              }
+            },
+            {
+              "value": "charging_ac",
+              "label": {
+                "en": "AC charging",
+                "fr": "Recharge AC",
+                "de": "AC-Laden",
+                "es": "Carga AC"
+              }
+            },
+            {
+              "value": "charging_dc",
+              "label": {
+                "en": "DC fast charging",
+                "fr": "Recharge rapide DC",
+                "de": "DC-Schnellladen",
+                "es": "Carga rápida DC"
+              }
+            }
+          ]
+        },
+        {
+          "key": "threshold",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Value (kr per litre or kWh)",
+            "fr": "Valeur (kr par litre ou kWh)",
+            "de": "Wert (kr pro Liter oder kWh)",
+            "es": "Valor (kr por litro o kWh)"
+          },
+          "description": {
+            "en": "Fires once when the price goes from this value or more to less.",
+            "fr": "Se déclenche une fois quand le prix passe de cette valeur ou plus à moins.",
+            "de": "Löst einmal aus, wenn der Preis von diesem Wert oder mehr darunter fällt.",
+            "es": "Se dispara una vez cuando el precio pasa de este valor o más a menos."
+          },
+          "options": [
+            {
+              "value": "1.00",
+              "label": {
+                "en": "1.00 kr",
+                "fr": "1,00 kr",
+                "de": "1,00 kr",
+                "es": "1,00 kr"
+              }
+            },
+            {
+              "value": "1.50",
+              "label": {
+                "en": "1.50 kr",
+                "fr": "1,50 kr",
+                "de": "1,50 kr",
+                "es": "1,50 kr"
+              }
+            },
+            {
+              "value": "2.00",
+              "label": {
+                "en": "2.00 kr",
+                "fr": "2,00 kr",
+                "de": "2,00 kr",
+                "es": "2,00 kr"
+              }
+            },
+            {
+              "value": "2.50",
+              "label": {
+                "en": "2.50 kr",
+                "fr": "2,50 kr",
+                "de": "2,50 kr",
+                "es": "2,50 kr"
+              }
+            },
+            {
+              "value": "3.00",
+              "label": {
+                "en": "3.00 kr",
+                "fr": "3,00 kr",
+                "de": "3,00 kr",
+                "es": "3,00 kr"
+              }
+            },
+            {
+              "value": "3.50",
+              "label": {
+                "en": "3.50 kr",
+                "fr": "3,50 kr",
+                "de": "3,50 kr",
+                "es": "3,50 kr"
+              }
+            },
+            {
+              "value": "4.00",
+              "label": {
+                "en": "4.00 kr",
+                "fr": "4,00 kr",
+                "de": "4,00 kr",
+                "es": "4,00 kr"
+              }
+            },
+            {
+              "value": "4.50",
+              "label": {
+                "en": "4.50 kr",
+                "fr": "4,50 kr",
+                "de": "4,50 kr",
+                "es": "4,50 kr"
+              }
+            },
+            {
+              "value": "5.00",
+              "label": {
+                "en": "5.00 kr",
+                "fr": "5,00 kr",
+                "de": "5,00 kr",
+                "es": "5,00 kr"
+              }
+            },
+            {
+              "value": "5.50",
+              "label": {
+                "en": "5.50 kr",
+                "fr": "5,50 kr",
+                "de": "5,50 kr",
+                "es": "5,50 kr"
+              }
+            },
+            {
+              "value": "6.00",
+              "label": {
+                "en": "6.00 kr",
+                "fr": "6,00 kr",
+                "de": "6,00 kr",
+                "es": "6,00 kr"
+              }
+            },
+            {
+              "value": "6.50",
+              "label": {
+                "en": "6.50 kr",
+                "fr": "6,50 kr",
+                "de": "6,50 kr",
+                "es": "6,50 kr"
+              }
+            },
+            {
+              "value": "7.00",
+              "label": {
+                "en": "7.00 kr",
+                "fr": "7,00 kr",
+                "de": "7,00 kr",
+                "es": "7,00 kr"
+              }
+            },
+            {
+              "value": "7.50",
+              "label": {
+                "en": "7.50 kr",
+                "fr": "7,50 kr",
+                "de": "7,50 kr",
+                "es": "7,50 kr"
+              }
+            },
+            {
+              "value": "8.00",
+              "label": {
+                "en": "8.00 kr",
+                "fr": "8,00 kr",
+                "de": "8,00 kr",
+                "es": "8,00 kr"
+              }
+            },
+            {
+              "value": "8.50",
+              "label": {
+                "en": "8.50 kr",
+                "fr": "8,50 kr",
+                "de": "8,50 kr",
+                "es": "8,50 kr"
+              }
+            },
+            {
+              "value": "9.00",
+              "label": {
+                "en": "9.00 kr",
+                "fr": "9,00 kr",
+                "de": "9,00 kr",
+                "es": "9,00 kr"
+              }
+            },
+            {
+              "value": "9.50",
+              "label": {
+                "en": "9.50 kr",
+                "fr": "9,50 kr",
+                "de": "9,50 kr",
+                "es": "9,50 kr"
+              }
+            },
+            {
+              "value": "10.00",
+              "label": {
+                "en": "10.00 kr",
+                "fr": "10,00 kr",
+                "de": "10,00 kr",
+                "es": "10,00 kr"
+              }
+            },
+            {
+              "value": "10.50",
+              "label": {
+                "en": "10.50 kr",
+                "fr": "10,50 kr",
+                "de": "10,50 kr",
+                "es": "10,50 kr"
+              }
+            },
+            {
+              "value": "11.00",
+              "label": {
+                "en": "11.00 kr",
+                "fr": "11,00 kr",
+                "de": "11,00 kr",
+                "es": "11,00 kr"
+              }
+            },
+            {
+              "value": "11.50",
+              "label": {
+                "en": "11.50 kr",
+                "fr": "11,50 kr",
+                "de": "11,50 kr",
+                "es": "11,50 kr"
+              }
+            },
+            {
+              "value": "12.00",
+              "label": {
+                "en": "12.00 kr",
+                "fr": "12,00 kr",
+                "de": "12,00 kr",
+                "es": "12,00 kr"
+              }
+            },
+            {
+              "value": "12.50",
+              "label": {
+                "en": "12.50 kr",
+                "fr": "12,50 kr",
+                "de": "12,50 kr",
+                "es": "12,50 kr"
+              }
+            },
+            {
+              "value": "13.00",
+              "label": {
+                "en": "13.00 kr",
+                "fr": "13,00 kr",
+                "de": "13,00 kr",
+                "es": "13,00 kr"
+              }
+            },
+            {
+              "value": "13.50",
+              "label": {
+                "en": "13.50 kr",
+                "fr": "13,50 kr",
+                "de": "13,50 kr",
+                "es": "13,50 kr"
+              }
+            },
+            {
+              "value": "14.00",
+              "label": {
+                "en": "14.00 kr",
+                "fr": "14,00 kr",
+                "de": "14,00 kr",
+                "es": "14,00 kr"
+              }
+            },
+            {
+              "value": "14.50",
+              "label": {
+                "en": "14.50 kr",
+                "fr": "14,50 kr",
+                "de": "14,50 kr",
+                "es": "14,50 kr"
+              }
+            },
+            {
+              "value": "15.00",
+              "label": {
+                "en": "15.00 kr",
+                "fr": "15,00 kr",
+                "de": "15,00 kr",
+                "es": "15,00 kr"
+              }
+            },
+            {
+              "value": "15.50",
+              "label": {
+                "en": "15.50 kr",
+                "fr": "15,50 kr",
+                "de": "15,50 kr",
+                "es": "15,50 kr"
+              }
+            },
+            {
+              "value": "16.00",
+              "label": {
+                "en": "16.00 kr",
+                "fr": "16,00 kr",
+                "de": "16,00 kr",
+                "es": "16,00 kr"
+              }
+            },
+            {
+              "value": "16.50",
+              "label": {
+                "en": "16.50 kr",
+                "fr": "16,50 kr",
+                "de": "16,50 kr",
+                "es": "16,50 kr"
+              }
+            },
+            {
+              "value": "17.00",
+              "label": {
+                "en": "17.00 kr",
+                "fr": "17,00 kr",
+                "de": "17,00 kr",
+                "es": "17,00 kr"
+              }
+            },
+            {
+              "value": "17.50",
+              "label": {
+                "en": "17.50 kr",
+                "fr": "17,50 kr",
+                "de": "17,50 kr",
+                "es": "17,50 kr"
+              }
+            },
+            {
+              "value": "18.00",
+              "label": {
+                "en": "18.00 kr",
+                "fr": "18,00 kr",
+                "de": "18,00 kr",
+                "es": "18,00 kr"
+              }
+            },
+            {
+              "value": "18.50",
+              "label": {
+                "en": "18.50 kr",
+                "fr": "18,50 kr",
+                "de": "18,50 kr",
+                "es": "18,50 kr"
+              }
+            },
+            {
+              "value": "19.00",
+              "label": {
+                "en": "19.00 kr",
+                "fr": "19,00 kr",
+                "de": "19,00 kr",
+                "es": "19,00 kr"
+              }
+            },
+            {
+              "value": "19.50",
+              "label": {
+                "en": "19.50 kr",
+                "fr": "19,50 kr",
+                "de": "19,50 kr",
+                "es": "19,50 kr"
+              }
+            },
+            {
+              "value": "20.00",
+              "label": {
+                "en": "20.00 kr",
+                "fr": "20,00 kr",
+                "de": "20,00 kr",
+                "es": "20,00 kr"
+              }
+            }
+          ]
         }
       ],
-      "outputs": [
+      "variables": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "station",
+          "type": "string",
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Tankstelle",
+            "es": "Gasolinera"
+          }
+        },
+        {
+          "key": "fuel_name",
+          "type": "string",
+          "label": {
+            "en": "Fuel",
+            "fr": "Carburant",
+            "de": "Kraftstoff",
+            "es": "Carburante"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "New price (kr)",
+            "fr": "Nouveau prix (kr)",
+            "de": "Neuer Preis (kr)",
+            "es": "Nuevo precio (kr)"
+          }
+        },
+        {
+          "key": "previous_price",
+          "type": "number",
+          "label": {
+            "en": "Previous price (kr)",
+            "fr": "Prix précédent (kr)",
+            "de": "Vorheriger Preis (kr)",
+            "es": "Precio anterior (kr)"
+          }
+        },
+        {
+          "key": "threshold_price",
+          "type": "number",
+          "label": {
+            "en": "Value crossed (kr)",
+            "fr": "Valeur franchie (kr)",
+            "de": "Unterschrittener Wert (kr)",
+            "es": "Valor cruzado (kr)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "fuel_prices",
+      "label": {
+        "en": "Fuel prices",
+        "fr": "Prix des carburants",
+        "de": "Kraftstoffpreise",
+        "es": "Precios de carburantes"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "The prices of a station, or the cheapest among the followed ones, per fuel.",
+        "fr": "Les prix d’une station, ou les moins chers des stations suivies, par carburant.",
+        "de": "Die Preise einer Tankstelle oder die günstigsten der verfolgten, je Kraftstoff.",
+        "es": "Los precios de una gasolinera, o los más baratos de las seguidas, por carburante."
+      },
+      "icon": "droplet",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Station or cheapest device",
+            "fr": "Station ou appareil du moins cher",
+            "de": "Tankstelle oder Gerät des günstigsten Preises",
+            "es": "Gasolinera o dispositivo del más barato"
+          },
+          "description": {
+            "en": "Empty: the cheapest of the followed stations.",
+            "fr": "Vide : les moins chers des stations suivies.",
+            "de": "Leer: die günstigsten der verfolgten Tankstellen.",
+            "es": "Vacío: los más baratos de las gasolineras seguidas."
+          },
+          "required": false
+        },
+        {
+          "key": "show_details",
+          "type": "boolean",
+          "label": {
+            "en": "Show the stations",
+            "fr": "Afficher les stations",
+            "de": "Tankstellen anzeigen",
+            "es": "Mostrar las gasolineras"
+          },
+          "description": {
+            "en": "The station of each cheapest price.",
+            "fr": "La station de chaque prix le plus bas.",
+            "de": "Die Tankstelle jedes günstigsten Preises.",
+            "es": "La gasolinera de cada precio más bajo."
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }
