@@ -1,0 +1,373 @@
+[
+  {
+    "company": {
+      "id": 1,
+      "company": "Circle K",
+      "url": "https://www.circlek.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 1234,
+      "identifier": 8641,
+      "name": "Aarhus C",
+      "address": "Testvej 1, 8000 Aarhus C",
+      "latitude": 56.159,
+      "longitude": 10.205,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Blyfri 95": "14.29",
+      "miles+ 95": "14.69",
+      "Diesel": "12.99",
+      "miles+ Diesel": "13.39",
+      "Blyfri 98": "14.99"
+    },
+    "price_units": {
+      "Blyfri 95": "kr/l",
+      "miles+ 95": "kr/l",
+      "Diesel": "kr/l",
+      "miles+ Diesel": "kr/l",
+      "Blyfri 98": "kr/l"
+    },
+    "price_kinds": {
+      "Blyfri 95": "station",
+      "miles+ 95": "station",
+      "Diesel": "station",
+      "miles+ Diesel": "station",
+      "Blyfri 98": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 9,
+      "company": "Uno-X",
+      "url": "https://www.unox.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 4321,
+      "identifier": 30250,
+      "name": "Aarhus N",
+      "address": "Eksempelgade 12, 8200 Aarhus N",
+      "latitude": 56.175,
+      "longitude": 10.195,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Blyfri 95": "15.29",
+      "Diesel": "13.99",
+      "Blyfri 98": "15.99"
+    },
+    "price_units": {
+      "Blyfri 95": "kr/l",
+      "Diesel": "kr/l",
+      "Blyfri 98": "kr/l"
+    },
+    "price_kinds": {
+      "Blyfri 95": "station",
+      "Diesel": "station",
+      "Blyfri 98": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 8,
+      "company": "Shell",
+      "url": "https://www.shell.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2101,
+      "identifier": 14710,
+      "name": "Shell Viby",
+      "address": "Prøvevej 3, 8260 Viby J",
+      "latitude": 56.13,
+      "longitude": 10.16,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Shell FuelSave Blyfri 95": "14.49",
+      "Shell V-Power": "15.39",
+      "Shell FuelSave Diesel": "13.09",
+      "Shell V-Power Diesel": "13.89"
+    },
+    "price_units": {
+      "Shell FuelSave Blyfri 95": "kr/l",
+      "Shell V-Power": "kr/l",
+      "Shell FuelSave Diesel": "kr/l",
+      "Shell V-Power Diesel": "kr/l"
+    },
+    "price_kinds": {
+      "Shell FuelSave Blyfri 95": "station",
+      "Shell V-Power": "station",
+      "Shell FuelSave Diesel": "station",
+      "Shell V-Power Diesel": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 6,
+      "company": "OK",
+      "url": "https://www.ok.dk",
+      "supports_fuel": true,
+      "supports_charging": true
+    },
+    "station": {
+      "id": 2102,
+      "identifier": 14717,
+      "name": "Aarhus Syd",
+      "address": "Modelvej 40, 8000 Aarhus C",
+      "latitude": 56.145,
+      "longitude": 10.2,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Blyfri 95": "14.19",
+      "Blyfri 92": "13.89",
+      "Diesel": "12.89",
+      "HVO100": "15.49"
+    },
+    "price_units": {
+      "Blyfri 95": "kr/l",
+      "Blyfri 92": "kr/l",
+      "Diesel": "kr/l",
+      "HVO100": "kr/l"
+    },
+    "price_kinds": {
+      "Blyfri 95": "station",
+      "Blyfri 92": "station",
+      "Diesel": "station",
+      "HVO100": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 7,
+      "company": "Q8",
+      "url": "https://www.q8.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2103,
+      "identifier": 14724,
+      "name": "Risskov",
+      "address": "Figurvej 7, 8240 Risskov",
+      "latitude": 56.185,
+      "longitude": 10.23,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "GoEasy 95 E10": "14.39",
+      "GoEasy Diesel": "12.95",
+      "GoEasy Diesel Extra": "13.45"
+    },
+    "price_units": {
+      "GoEasy 95 E10": "kr/l",
+      "GoEasy Diesel": "kr/l",
+      "GoEasy Diesel Extra": "kr/l"
+    },
+    "price_kinds": {
+      "GoEasy 95 E10": "station",
+      "GoEasy Diesel": "station",
+      "GoEasy Diesel Extra": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 4,
+      "company": "Ingo",
+      "url": "https://www.ingo.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2104,
+      "identifier": 14731,
+      "name": "Brabrand",
+      "address": "Skitsevej 2, 8220 Brabrand",
+      "latitude": 56.155,
+      "longitude": 10.12,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "95 E10": "14.09",
+      "Diesel": "12.79"
+    },
+    "price_units": {
+      "95 E10": "kr/l",
+      "Diesel": "kr/l"
+    },
+    "price_kinds": {
+      "95 E10": "station",
+      "Diesel": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 2,
+      "company": "F24",
+      "url": "https://www.f24.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2105,
+      "identifier": 14738,
+      "name": "Hasle",
+      "address": "Udkastvej 9, 8210 Aarhus V",
+      "latitude": 56.17,
+      "longitude": 10.17,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Blyfri 95": "14.15",
+      "Diesel": "12.85",
+      "BIO100 DIESEL": "15.95"
+    },
+    "price_units": {
+      "Blyfri 95": "kr/l",
+      "Diesel": "kr/l",
+      "BIO100 DIESEL": "kr/l"
+    },
+    "price_kinds": {
+      "Blyfri 95": "station",
+      "Diesel": "station",
+      "BIO100 DIESEL": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 3,
+      "company": "Go'on",
+      "url": "https://goon.nu",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2106,
+      "identifier": 14745,
+      "name": "Aarhus Havn",
+      "address": "Kajvej 5, 8000 Aarhus C",
+      "latitude": 56.153,
+      "longitude": 10.22,
+      "last_update": "2026-12-05T13:05:00+00:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Blyfri 95": "14.12",
+      "Diesel": "12.82"
+    },
+    "price_units": {
+      "Blyfri 95": "kr/l",
+      "Diesel": "kr/l"
+    },
+    "price_kinds": {
+      "Blyfri 95": "station",
+      "Diesel": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 1,
+      "company": "Circle K",
+      "url": "https://www.circlek.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2107,
+      "identifier": 14752,
+      "name": "Hjortshøj",
+      "address": "Hjørnevej 1, 8530 Hjortshøj",
+      "latitude": 56.195,
+      "longitude": 10.29,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Blyfri 95": "14.05",
+      "Diesel": "12.75"
+    },
+    "price_units": {
+      "Blyfri 95": "kr/l",
+      "Diesel": "kr/l"
+    },
+    "price_kinds": {
+      "Blyfri 95": "station",
+      "Diesel": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 8,
+      "company": "Shell",
+      "url": "https://www.shell.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2108,
+      "identifier": 14759,
+      "name": "Shell Ukendt",
+      "address": "Ukendt 1, 8000 Aarhus C",
+      "latitude": null,
+      "longitude": null,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Shell FuelSave Blyfri 95": "14.59"
+    },
+    "price_units": {
+      "Shell FuelSave Blyfri 95": "kr/l"
+    },
+    "price_kinds": {
+      "Shell FuelSave Blyfri 95": "station"
+    }
+  },
+  {
+    "company": {
+      "id": 9,
+      "company": "Uno-X",
+      "url": "https://www.unox.dk",
+      "supports_fuel": true,
+      "supports_charging": false
+    },
+    "station": {
+      "id": 2109,
+      "identifier": 14766,
+      "name": "Aarhus V",
+      "address": "Støbevej 4, 8210 Aarhus V",
+      "latitude": 56.162,
+      "longitude": 10.18,
+      "last_update": "2026-12-05T14:20:00",
+      "station_category": "fuel"
+    },
+    "prices": {
+      "Blyfri 95": "",
+      "AdBlue": "6.95",
+      "Diesel": "13,05"
+    },
+    "price_units": {
+      "Blyfri 95": "kr/l",
+      "AdBlue": "kr/l",
+      "Diesel": "kr/l"
+    },
+    "price_kinds": {
+      "Blyfri 95": "station",
+      "AdBlue": "station",
+      "Diesel": "station"
+    }
+  }
+]
