@@ -33,7 +33,10 @@ test('the product names of the companies fall in the families of the fuelprices.
     'V-Power 95': 'octane_95',
     'Blyfri 95 E10 (100% bio)': 'octane_95',
     '95E10': 'octane_95',
-    B100: null,
+    Blyfri95: 'octane_95',
+    Blyfri98: 'octane_100',
+    Blyfri100: 'octane_100',
+    Super98: 'octane_100',
     AdBlue: null,
     '': null,
   };

@@ -142,8 +142,8 @@ export function familyOf(product, { unit = '', charging = false } = {}) {
     }
     return 'diesel';
   }
-  // Whole numbers only: "95 E10", "B100" or "100% bio" are no octane 100.
-  const octane = (n) => new RegExp(`(^|[^0-9a-z])(oktan |octane )?${n}(?![0-9%])`).test(name);
+  // Whole numbers only: "95 E10" or "100% bio" are no octane 100; "Blyfri98" is.
+  const octane = (n) => new RegExp(`(^|[^0-9])(oktan |octane )?${n}(?![0-9%])`).test(name);
   if (octane(95)) {
     return 'octane_95';
   }
