@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
 ### Added
 
 - Fuel and charging prices of the Danish stations, from the Fuelprices.dk API
@@ -24,3 +26,6 @@ the notes of the version's GitHub Release.
 - Scene triggers "Fuel price drop" (filtered by the size of the drop) and
   "Fuel price below a value"; a "Fuel prices" dashboard widget; a "Test the API
   key" action.
+
+[Unreleased]: https://github.com/guim31/gladys-fuelprices-dk/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-fuelprices-dk/releases/tag/v1.0.0
